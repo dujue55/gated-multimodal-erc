@@ -16,7 +16,7 @@ from sklearn.metrics import accuracy_score, f1_score, recall_score
 from torch.utils.data import DataLoader
 
 from dataset import SESSIONS, ERCDataset, build_samples, split_dialogues
-from model import EmotionModel
+from model import EmotionModel, count_parameters
 from utils.collate import collate_epc
 
 # Fixed before the final runs; not tuned on test results
@@ -34,18 +34,30 @@ DEFAULT_CONFIG = {
     'split_seed': 0,
 }
 
-# The eight settings of the study. Unlisted keys come from DEFAULT_CONFIG.
+# The settings of the study. Unlisted keys come from DEFAULT_CONFIG.
+# Every fusion method and every ablation is run with both speech encoders.
 SETTINGS = {
     'Text-Only':                {'fusion': 'text',   'speech_feature': 'e2v'},
     'Speech-Only (E2V)':        {'fusion': 'speech', 'speech_feature': 'e2v'},
     'Speech-Only (WavLM)':      {'fusion': 'speech', 'speech_feature': 'wavlm'},
+    'Fixed Fusion (E2V)':       {'fusion': 'fixed',  'speech_feature': 'e2v'},
+    'Fixed Fusion (WavLM)':     {'fusion': 'fixed',  'speech_feature': 'wavlm'},
+    'Concat Fusion (E2V)':      {'fusion': 'concat', 'speech_feature': 'e2v'},
+    'Concat Fusion (WavLM)':    {'fusion': 'concat', 'speech_feature': 'wavlm'},
+    'Concat+Proj Fusion (E2V)':   {'fusion': 'concat_proj', 'speech_feature': 'e2v'},
+    'Concat+Proj Fusion (WavLM)': {'fusion': 'concat_proj', 'speech_feature': 'wavlm'},
+    'Static Gate (E2V)':        {'fusion': 'static', 'speech_feature': 'e2v'},
+    'Static Gate (WavLM)':      {'fusion': 'static', 'speech_feature': 'wavlm'},
     'Gated Fusion (E2V)':       {'fusion': 'gated',  'speech_feature': 'e2v'},
     'Gated Fusion (WavLM)':     {'fusion': 'gated',  'speech_feature': 'wavlm'},
-    'Fixed Fusion (E2V)':       {'fusion': 'fixed',  'speech_feature': 'e2v'},
-    'Gated Fusion (E2V), current utterance only': {'fusion': 'gated', 'speech_feature': 'e2v',
-                                                   'history_len': 0},
-    'Gated Fusion (E2V), no gate penalty':        {'fusion': 'gated', 'speech_feature': 'e2v',
-                                                   'lambda_balance': 0.0},
+    'Gated Fusion (E2V), current utterance only':   {'fusion': 'gated', 'speech_feature': 'e2v',
+                                                     'history_len': 0},
+    'Gated Fusion (WavLM), current utterance only': {'fusion': 'gated', 'speech_feature': 'wavlm',
+                                                     'history_len': 0},
+    'Gated Fusion (E2V), no gate penalty':          {'fusion': 'gated', 'speech_feature': 'e2v',
+                                                     'lambda_balance': 0.0},
+    'Gated Fusion (WavLM), no gate penalty':        {'fusion': 'gated', 'speech_feature': 'wavlm',
+                                                     'lambda_balance': 0.0},
 }
 
 
@@ -81,7 +93,7 @@ def train_epoch(model, loader, optimizer, lambda_balance, device):
 def evaluate(model, loader, device):
     """Metrics plus per-sample predictions. Gate statistics use real positions only."""
     model.eval()
-    rows = []
+    rows, target_gates = [], []
     for batch in loader:
         lengths = batch['lengths']
         logits, gate = model(batch['F_t'].to(device), batch['F_s'].to(device), lengths)
@@ -94,6 +106,7 @@ def evaluate(model, loader, device):
                 row['gate_target'] = g[-1].mean().item()       # target utterance only
                 row['gate_dim_std'] = g[-1].std().item()       # spread across dimensions
                 row['gate_time_std'] = g.std(dim=0).mean().item() if len(g) > 1 else float('nan')
+                target_gates.append(g[-1].cpu().numpy())
             rows.append(row)
 
     df = pd.DataFrame(rows)
@@ -102,7 +115,28 @@ def evaluate(model, loader, device):
         'uar': recall_score(df['label'], df['pred'], average='macro', zero_division=0),
         'accuracy': accuracy_score(df['label'], df['pred']),
     }
+    if target_gates:
+        metrics.update(gate_statistics(np.stack(target_gates)))
     return metrics, df
+
+
+def gate_statistics(gates):
+    """Summaries of the target-utterance gates, an array [N samples, D dimensions].
+
+    gate_xsample_std : for each dimension, the std of its weight across samples, averaged
+                       over dimensions. How much the gate changes from input to input
+                       (0 for the static gate).
+    gate_xsample_p90 : 90th percentile of the same per-dimension std, to show whether a
+                       subset of dimensions changes much more than the average.
+    gate_dim_spread  : std across dimensions of each dimension's mean weight. How different
+                       the dimensions are from each other on average.
+    """
+    per_dim_std = gates.std(axis=0)
+    return {
+        'gate_xsample_std': float(per_dim_std.mean()),
+        'gate_xsample_p90': float(np.percentile(per_dim_std, 90)),
+        'gate_dim_spread': float(gates.mean(axis=0).std()),
+    }
 
 
 def make_loader(samples, store, batch_size, shuffle, seed):
@@ -150,6 +184,7 @@ def run_fold(corpus, store, test_session, cfg, seed, device, verbose=False):
         'test_session': test_session, 'seed': seed, 'best_epoch': best_epoch,
         'epochs_run': epoch, 'val_macro_f1': best_f1, 'train_time_s': train_time,
         'n_train': len(samples['train']), 'n_val': len(samples['val']), 'n_test': len(samples['test']),
+        'n_params': count_parameters(model),
         **{f'test_{k}': v for k, v in test_metrics.items()},
     }
     predictions.insert(0, 'seed', seed)
@@ -179,4 +214,10 @@ def summarize(folds):
     summary = per_seed.groupby('setting').agg(['mean', 'std'])
     summary.columns = [f'{m}_{s}' for m, s in summary.columns]
     summary['n_seeds'] = per_seed.groupby('setting').size()
+    if 'n_params' in folds:
+        summary['n_params'] = folds.groupby('setting')['n_params'].first()
+    gate_cols = [c for c in ('test_gate_xsample_std', 'test_gate_xsample_p90', 'test_gate_dim_spread')
+                 if c in folds]
+    if gate_cols:   # mean over all folds and seeds; NaN for settings without a gate
+        summary = summary.join(folds.groupby('setting')[gate_cols].mean())
     return summary.reindex([s for s in SETTINGS if s in summary.index])

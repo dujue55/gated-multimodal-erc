@@ -17,8 +17,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from dataset import (EMO_MAP, ERCDataset, FeatureStore, audit_cache, build_samples,  # noqa: E402
                      load_corpus, split_dialogues)
-from model import EmotionModel  # noqa: E402
-from trainer import DEFAULT_CONFIG, SETTINGS, run_fold, summarize  # noqa: E402
+from model import EmotionModel, count_parameters  # noqa: E402
+from trainer import DEFAULT_CONFIG, SETTINGS, gate_statistics, run_fold, summarize  # noqa: E402
 from utils.collate import collate_epc  # noqa: E402
 
 LABELS = ['neu', 'hap', 'exc', 'ang', 'sad', 'fru', 'sur', 'fea', 'dis', 'oth', 'xxx']
@@ -114,7 +114,7 @@ def test_audit_and_missing_features(fake_data):
         ERCDataset(samples, store)
 
 
-@pytest.mark.parametrize('fusion', ['text', 'speech', 'gated', 'fixed'])
+@pytest.mark.parametrize('fusion', ['text', 'speech', 'gated', 'static', 'fixed', 'concat', 'concat_proj'])
 def test_padding_does_not_change_outputs(fusion):
     torch.manual_seed(0)
     model = EmotionModel(fusion).eval()
@@ -132,6 +132,40 @@ def test_fixed_fusion_has_no_gate():
     names = [n for n, _ in EmotionModel('fixed').named_parameters()]
     assert not any(n.startswith('gate') for n in names)
     assert any(n.startswith('gate') for n, _ in EmotionModel('gated').named_parameters())
+    assert not any(n.startswith('gate') for n, _ in EmotionModel('concat').named_parameters())
+
+
+def test_static_gate_is_the_same_for_every_input():
+    torch.manual_seed(0)
+    model = EmotionModel('static')
+    with torch.no_grad():
+        model.gate_logit.normal_()                      # move away from the 0.5 start
+        _, gate = model(torch.randn(3, 2, 768), torch.randn(3, 2, 768), torch.tensor([2, 2, 1]))
+    assert gate.shape == (3, 2, 768)
+    assert torch.equal(gate[0, 0], gate[2, 1])          # no dependence on the input
+    assert not torch.allclose(gate[0, 0], torch.full((768,), 0.5))
+
+
+def test_concat_keeps_both_inputs():
+    model = EmotionModel('concat')
+    assert model.gru.input_size == 2 * 768
+    assert EmotionModel('concat_proj').gru.input_size == 768
+
+
+def test_parameter_counts_are_reported():
+    counts = {f: count_parameters(EmotionModel(f)) for f in ('fixed', 'static', 'concat', 'gated')}
+    assert counts['static'] == counts['fixed'] + 768
+    assert counts['fixed'] < counts['concat'] < counts['gated']
+
+
+def test_gate_statistics():
+    static = np.tile(np.random.RandomState(0).rand(768), (50, 1))       # same gate for every sample
+    stats = gate_statistics(static)
+    assert stats['gate_xsample_std'] < 1e-9 and stats['gate_dim_spread'] > 0
+    # Two samples with the same mean gate but opposite per-dimension weights
+    flipped = np.array([[0.9, 0.8, 0.2, 0.1], [0.1, 0.2, 0.8, 0.9]])
+    assert np.isclose(flipped.mean(axis=1).std(), 0)
+    assert gate_statistics(flipped)['gate_xsample_std'] > 0.3
 
 
 def test_one_fold_runs(fake_data):
@@ -147,6 +181,7 @@ def test_one_fold_runs(fake_data):
         {s['utt_id'] for s in build_samples(corpus, split_dialogues(corpus, 'Session1')['train'], 3)})
     assert 1 <= summary['best_epoch'] <= summary['epochs_run'] <= 3
     assert {'gate_mean', 'gate_target'} <= set(preds.columns)
+    assert summary['n_params'] > 0 and summary['test_gate_xsample_std'] >= 0
     # Same seed, same result
     again, _ = run_fold(corpus, store, 'Session1', cfg, seed=0, device=torch.device('cpu'))
     assert again['test_macro_f1'] == summary['test_macro_f1']
