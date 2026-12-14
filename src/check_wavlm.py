@@ -10,7 +10,8 @@ so both the current loading and the cache need checking:
   2. cache   : re-extract features for random utterances with the same, checked model and
                compare them with the cache (direction and scale).
 
-Usage in the notebook, after the corpus and the feature stores are loaded:
+These checks run automatically before the first training run (trainer.run_setting).
+To run them by hand, after the corpus and the feature stores are loaded:
 
     from check_wavlm import run_checks
     run_checks(utterances, stores['wavlm'], DEVICE)   # raises if a check fails

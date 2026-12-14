@@ -198,3 +198,21 @@ def test_wavlm_cache_comparison():
     doubled = compare_features(2 * old, old)
     assert np.allclose(doubled['cosine'], 1) and not features_match(doubled)
     assert not features_match(compare_features(rng.randn(5, 768), old))
+
+
+def test_run_setting_checks_wavlm_first(monkeypatch):
+    import check_wavlm
+    import trainer
+    calls = []
+    monkeypatch.setattr(check_wavlm, 'run_checks', lambda *a, **k: calls.append(1))
+    monkeypatch.setattr(trainer, '_wavlm_checked', False)
+    trainer.ensure_wavlm_checked({}, {'wavlm': None}, torch.device('cpu'))
+    trainer.ensure_wavlm_checked({}, {'wavlm': None}, torch.device('cpu'))
+    assert calls == [1]                                  # once per session
+
+    def failing(*a, **k):
+        raise RuntimeError('WavLM check failed')
+    monkeypatch.setattr(check_wavlm, 'run_checks', failing)
+    monkeypatch.setattr(trainer, '_wavlm_checked', False)
+    with pytest.raises(RuntimeError):
+        trainer.run_setting('Text-Only', {}, {'wavlm': None, 'e2v': None}, [0], torch.device('cpu'))

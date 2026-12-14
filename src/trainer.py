@@ -192,8 +192,31 @@ def run_fold(corpus, store, test_session, cfg, seed, device, verbose=False):
     return summary, predictions
 
 
-def run_setting(name, corpus, stores, seeds, device, sessions=SESSIONS, verbose=False):
-    """All folds and seeds of one setting. `stores` maps 'e2v' / 'wavlm' to a FeatureStore."""
+_wavlm_checked = False
+
+
+def ensure_wavlm_checked(corpus, stores, device):
+    """Run the WavLM weight and cache checks once, before the first training run.
+
+    Raises (and so stops the notebook) if the WavLM model or the cached features are wrong.
+    """
+    global _wavlm_checked
+    if _wavlm_checked or 'wavlm' not in stores:
+        return
+    from check_wavlm import run_checks
+    utterances = [u for entry in corpus.values() for u in entry['utterances']]
+    run_checks(utterances, stores['wavlm'], device)
+    _wavlm_checked = True
+
+
+def run_setting(name, corpus, stores, seeds, device, sessions=SESSIONS, verbose=False,
+                check_wavlm=True):
+    """All folds and seeds of one setting. `stores` maps 'e2v' / 'wavlm' to a FeatureStore.
+
+    Before the first setting, the WavLM checks in check_wavlm.py run automatically.
+    """
+    if check_wavlm:
+        ensure_wavlm_checked(corpus, stores, device)
     cfg = {**DEFAULT_CONFIG, **SETTINGS[name]}
     store = stores[cfg['speech_feature']]
     folds, predictions = [], []
