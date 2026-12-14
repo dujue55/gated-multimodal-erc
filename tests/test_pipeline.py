@@ -187,3 +187,14 @@ def test_one_fold_runs(fake_data):
     assert again['test_macro_f1'] == summary['test_macro_f1']
     folds = pd.DataFrame([{'setting': 'Gated Fusion (E2V)', **summary}])
     assert summarize(folds).loc['Gated Fusion (E2V)', 'n_seeds'] == 1
+
+
+def test_wavlm_cache_comparison():
+    from check_wavlm import compare_features, features_match
+    rng = np.random.RandomState(0)
+    old = rng.randn(5, 768)
+    assert features_match(compare_features(old + 1e-6 * rng.randn(5, 768), old))
+    # Same direction, twice the scale: cosine is 1, but the check must fail
+    doubled = compare_features(2 * old, old)
+    assert np.allclose(doubled['cosine'], 1) and not features_match(doubled)
+    assert not features_match(compare_features(rng.randn(5, 768), old))
