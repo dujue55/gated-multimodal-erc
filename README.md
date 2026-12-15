@@ -52,12 +52,11 @@ second best for each speech encoder.*
 | Concatenation + projection | 0.764 ± 0.006 | <u>0.764 ± 0.002</u> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
-![Bar chart of test macro-F1 for every method and both speech encoders, and dot plot of fold-level differences between the adaptive gate and the two concatenation methods](figures/results.png)
+![Dot plot of fold-level differences in macro-F1 between the adaptive gate and the two concatenation methods, for both speech encoders](figures/gate_vs_concat.png)
 
-*Figure 1. (a) Test macro-F1 of the single modalities and the five fusion methods with each speech encoder (mean ±
-standard deviation over three seeds; the axis starts at 0.6). (b) Macro-F1 of the adaptive gate minus that of
-concatenation and of concatenation + projection, for each of the 15 folds and seeds (dots) and on average (bars). The
-numbers above the dots count the pairs in which the adaptive gate is better.*
+*Figure 1. Macro-F1 of the adaptive gate minus that of concatenation and of concatenation + projection, for each of
+the 15 folds and seeds (dots) and on average (bars). The numbers above the dots count the pairs in which the adaptive
+gate is better.*
 
 *Table 2. Ablations of the adaptive gate (test macro-F1, as in Table 1).*
 
