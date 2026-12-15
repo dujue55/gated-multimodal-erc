@@ -59,7 +59,7 @@ both columns.*
 | Concatenation + projection | 0.764 ± 0.006 | <ins>0.764 ± 0.002</ins> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
-<p align="center"><img src="figures/gate_vs_concat.png" width="600" alt="Dot plot of the macro-F1 difference between the adaptive gate and the two concatenation methods for each fold and seed, with both speech encoders"></p>
+<p><img src="figures/gate_vs_concat.png" width="600" alt="Dot plot of the macro-F1 difference between the adaptive gate and the two concatenation methods for each fold and seed, with both speech encoders"></p>
 
 *Figure 1. Macro-F1 of the adaptive gate minus that of concatenation and of concatenation + projection, in percentage
 points. Each dot is one fold and seed (15 per comparison); the black line is the mean. The number above each group is
