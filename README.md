@@ -43,6 +43,22 @@ Ablations of the input-dependent gate:
 averaged over the five folds). Bold: best fusion method for each encoder. UAR and accuracy are in
 `results/summary.csv` and follow the same pattern.*
 
+## Per emotion
+
+![F1 per emotion for single modalities and the gate, and per-emotion gain of the gate over concatenation](figures/per_emotion.png)
+
+- **The two modalities are strong on different emotions.** Text is better than either speech encoder for happy
+  (F1 0.758 vs. 0.730 and 0.648), and speech is better for angry (0.754 with emotion2vec, 0.735 with WavLM, vs. 0.718
+  with text). This is the complementarity that fusion uses: every fusion method in the main table beats all single
+  modalities on all four emotions.
+- **Neutral is the hardest class for every model** (F1 at most 0.705). Most mistakes on the other three emotions are
+  predictions of neutral.
+- **With WavLM, the gate's gain over concatenation is spread over all four emotions** (happy +2.9 points, better in
+  14 of 15 fold-seed pairs; neutral +2.2, 13/15; sad +2.0, 10/15; angry +1.4, 11/15). With emotion2vec it shows only
+  for happy (+1.5, 12/15).
+
+Per-emotion F1 for every setting is in `results/per_class_f1.csv` (per fold: `results/per_class_f1_per_fold.csv`).
+
 ## Setup
 
 - **Features:** frozen encoders, one vector per utterance. Text: BERT. Speech: emotion2vec or WavLM.
@@ -89,7 +105,7 @@ match the gate; concatenation with a projection is the stronger fixed-combinatio
 | `notebooks/main-experiment.ipynb` | Full run on Kaggle: data checks, training, results |
 | `src/` | Data loading, model, training and feature extraction |
 | `tests/` | Checks for ordering, splits, padding, fusion variants and training |
-| `results/`, `figures/` | Results from the notebook run and the script that draws the figure |
+| `results/`, `figures/` | Results from the notebook run and the scripts that draw the figures |
 
 The notebook runs on Kaggle with a GPU (*Save & Run All*, about 2.5 hours for all 17 settings). IEMOCAP is available from
 [USC SAIL](https://sail.usc.edu/iemocap/) on request and is not included.
