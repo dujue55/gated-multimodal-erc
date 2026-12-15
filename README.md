@@ -6,56 +6,81 @@ but spoken with a tense voice it can sound annoyed. Speech and text may agree in
 combining them with fixed weights may be too rigid. Emotions also build up over a conversation rather than living in
 a single utterance.
 
-**Questions.** On IEMOCAP: does combining text and speech help, does a learned per-dimension gate combine them better
-than a fixed average, and do the preceding turns of the conversation help?
+**Questions.** On IEMOCAP: do text and speech complement each other, does a learned fusion beat a fixed average,
+does a gate that depends on the input add anything beyond a learned but fixed combination, does the finding depend on
+the speech encoder, and do the preceding turns of the conversation help?
 
-**Findings:** combining text and speech improves macro-F1 by 6 to 7 points over the better single modality. A learned
-gate beats a fixed 50/50 average in all 15 fold-seed pairs. Removing the conversation context costs about 6 points.
+**Findings.**
+- Every fusion method beats the better single modality.
+- Most of the gain over a fixed 50/50 average comes from letting the model learn the combination at all: plain
+  concatenation is about 3 points better than the average (14/15 and 15/15 fold-seed pairs).
+- Whether the input-dependent gate adds to that depends on the speech encoder. With emotion2vec it is not clearly
+  better than concatenation (+0.4 points, better in 7 of 15 pairs). With WavLM it is (+2.1 points, 15 of 15), and it
+  also beats concatenation followed by a projection, which has more parameters (+1.7 points, 13 of 15).
+- Removing the conversation context costs about 6 points with either encoder.
 
-![Test macro-F1 of fused and single-modality models, overall and per test session](figures/results.png)
+![Test macro-F1 of all fusion methods with both speech encoders, and paired gate-minus-concatenation differences](figures/results.png)
 
-| Setting | Macro-F1 | UAR | Accuracy |
+| Setting | emotion2vec | WavLM | Trainable parameters |
 |---|---|---|---|
-| Text only | 0.701 ± 0.003 | 0.704 | 0.699 |
-| Speech only (emotion2vec) | 0.708 ± 0.005 | 0.711 | 0.707 |
-| Speech only (WavLM) | 0.673 ± 0.008 | 0.676 | 0.670 |
-| Fixed 0.5 fusion (emotion2vec) | 0.737 ± 0.007 | 0.740 | 0.735 |
-| Gated fusion (emotion2vec) | 0.771 ± 0.006 | 0.776 | 0.769 |
-| Gated fusion (WavLM) | **0.781 ± 0.001** | **0.782** | **0.777** |
+| Text only | 0.701 ± 0.003 | (same) | 0.82 M |
+| Speech only | 0.708 ± 0.005 | 0.673 ± 0.008 | 0.82 M |
+| Fixed 0.5 average | 0.737 ± 0.007 | 0.730 ± 0.007 | 0.82 M |
+| Static gate (one learned weight per dimension) | 0.738 ± 0.008 | 0.731 ± 0.011 | 0.82 M |
+| Concatenation | 0.767 ± 0.002 | 0.759 ± 0.004 | 1.41 M |
+| Concatenation + projection to 768 | 0.764 ± 0.006 | 0.764 ± 0.002 | 2.00 M |
+| Input-dependent gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
-Ablations of gated fusion (emotion2vec):
+Ablations of the input-dependent gate:
 
-| Setting | Macro-F1 | UAR | Accuracy |
-|---|---|---|---|
-| Full model | 0.771 ± 0.006 | 0.776 | 0.769 |
-| Current utterance only (no context) | 0.712 ± 0.011 | 0.712 | 0.709 |
-| No gate penalty | 0.775 ± 0.006 | 0.778 | 0.773 |
+| Setting | emotion2vec | WavLM |
+|---|---|---|
+| Full model | 0.771 ± 0.006 | 0.781 ± 0.001 |
+| Current utterance only (no context) | 0.712 ± 0.011 | 0.716 ± 0.006 |
+| No gate penalty | 0.775 ± 0.006 | 0.777 ± 0.004 |
 
-*Leave-one-session-out on IEMOCAP, four classes. Mean ± standard deviation over three seeds. Bold: best result
-in the main table.*
+*Test macro-F1, leave-one-session-out on IEMOCAP, four classes. Mean ± standard deviation over three seeds (each seed
+averaged over the five folds). Bold: best fusion method for each encoder. UAR and accuracy are in
+`results/summary.csv` and follow the same pattern.*
 
 ## Setup
 
 - **Features:** frozen encoders, one vector per utterance. Text: BERT. Speech: emotion2vec or WavLM.
 - **Model:** text and speech vectors are fused, then a GRU reads the target utterance and up to three preceding turns.
-  Gated fusion learns a weight g per feature dimension: g · text + (1 − g) · speech. All models share the same GRU and
-  classifier.
+  All models share the same GRU and classifier and differ only in the fusion:
+  - *Fixed average:* 0.5 · text + 0.5 · speech.
+  - *Static gate:* g · text + (1 − g) · speech with one learned weight g per dimension, the same for every input.
+  - *Input-dependent gate:* the same mix, but g is computed from the two vectors of each utterance.
+  - *Concatenation:* [text; speech], 1536 inputs to the GRU; *+ projection:* mapped back to 768 first.
 - **Evaluation:** each IEMOCAP session is held out once for testing. The epoch is chosen on validation dialogues from
-  the training sessions; the test session is used once.
+  the training sessions; the test session is used once. Before training, the notebook checks that the WavLM weights
+  are loaded correctly and that the cached WavLM features match freshly extracted ones.
 
 ## What this means
 
-Text and speech carry complementary cues, and a learned gate combines them better than equal weighting. Its average
-weight, however, is about 0.5 for all four emotions: the gate mixes the two modalities differently across feature
-dimensions, but it does not switch to one modality for a given emotion. The preceding turns add about as much as the second
-modality, so a model that sees a single utterance leaves much of the signal unused.
+The earlier conclusion that "a learned gate combines text and speech better than equal weighting" was true but
+misleading: equal weighting is a weak baseline, because the BERT and speech vectors are added dimension by dimension
+although their dimensions do not correspond. Concatenation, which keeps both vectors intact, recovers most of the gap.
+
+The gate does change with the input. For a given dimension, its weight varies across utterances with a standard
+deviation of about 0.17, although its average over all dimensions stays near 0.5 for every emotion. This input
+dependence helps clearly with WavLM features and hardly with emotion2vec features. A plausible reason, not tested here,
+is that emotion2vec is already trained for emotion, so there is less to gain from choosing per utterance how much to
+trust it.
+
+The static gate barely moved away from 0.5 during training (the spread of its weights across dimensions is about
+0.005), so it behaved like the fixed average. It therefore does not show whether a well-trained fixed weighting would
+match the gate; concatenation with a projection is the stronger fixed-combination baseline here.
 
 ## Limitations and next steps
 
 - One dataset of acted dialogues, with human transcripts instead of speech recognition output.
 - emotion2vec was pre-trained, without labels, on audio that includes IEMOCAP.
-- The fixed baseline is an equal-weight average; concatenation was not tested.
-- Next: transcripts from speech recognition, a concatenation baseline, and a second dataset such as MELD.
+- Three seeds per setting; the gate penalty changes results by less than half a point in either direction.
+- The context ablation removes the preceding turns but does not test whether their order matters.
+- Next: degrade or remove one modality at test time to see whether the gate shifts toward the other one (the
+  motivation for an input-dependent gate, not yet tested); shuffle the order of the context turns; add a second
+  dataset such as MELD.
 
 ## Files
 
@@ -63,10 +88,10 @@ modality, so a model that sees a single utterance leaves much of the signal unus
 |---|---|
 | `notebooks/main-experiment.ipynb` | Full run on Kaggle: data checks, training, results |
 | `src/` | Data loading, model, training and feature extraction |
-| `tests/` | Checks for ordering, splits, padding and training |
+| `tests/` | Checks for ordering, splits, padding, fusion variants and training |
 | `results/`, `figures/` | Results from the notebook run and the script that draws the figure |
 
-The notebook runs on Kaggle with a GPU (*Save & Run All*, about 70 minutes). IEMOCAP is available from
+The notebook runs on Kaggle with a GPU (*Save & Run All*, about 2.5 hours for all 17 settings). IEMOCAP is available from
 [USC SAIL](https://sail.usc.edu/iemocap/) on request and is not included.
 
 ## References

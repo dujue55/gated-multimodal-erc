@@ -1,37 +1,37 @@
 setting,seed,test_session,macro_f1,best_epoch,train_time_s
-Text-Only,0,Session1,0.6814,26,26
+Text-Only,0,Session1,0.6814,26,25
 Text-Only,0,Session2,0.7402,17,19
-Text-Only,0,Session3,0.6868,24,24
+Text-Only,0,Session3,0.6868,24,23
 Text-Only,0,Session4,0.6838,21,22
-Text-Only,0,Session5,0.6979,24,24
+Text-Only,0,Session5,0.6979,24,23
 Text-Only,1,Session1,0.6901,21,22
-Text-Only,1,Session2,0.7599,25,26
-Text-Only,1,Session3,0.6803,18,20
-Text-Only,1,Session4,0.6766,24,25
-Text-Only,1,Session5,0.6953,20,20
-Text-Only,2,Session1,0.6865,19,21
-Text-Only,2,Session2,0.756,28,28
+Text-Only,1,Session2,0.7599,25,25
+Text-Only,1,Session3,0.6803,18,19
+Text-Only,1,Session4,0.6766,24,24
+Text-Only,1,Session5,0.6953,20,21
+Text-Only,2,Session1,0.6865,19,20
+Text-Only,2,Session2,0.756,28,27
 Text-Only,2,Session3,0.6986,27,26
 Text-Only,2,Session4,0.6849,17,19
 Text-Only,2,Session5,0.6926,27,25
 Speech-Only (E2V),0,Session1,0.6769,16,18
-Speech-Only (E2V),0,Session2,0.753,30,29
+Speech-Only (E2V),0,Session2,0.753,30,28
 Speech-Only (E2V),0,Session3,0.6872,26,25
 Speech-Only (E2V),0,Session4,0.6815,22,23
 Speech-Only (E2V),0,Session5,0.7149,50,34
 Speech-Only (E2V),1,Session1,0.6956,25,25
-Speech-Only (E2V),1,Session2,0.7301,27,27
+Speech-Only (E2V),1,Session2,0.7301,27,26
 Speech-Only (E2V),1,Session3,0.6963,25,24
 Speech-Only (E2V),1,Session4,0.6982,25,25
 Speech-Only (E2V),1,Session5,0.7243,34,30
-Speech-Only (E2V),2,Session1,0.6913,20,22
-Speech-Only (E2V),2,Session2,0.7433,31,30
+Speech-Only (E2V),2,Session1,0.6913,20,21
+Speech-Only (E2V),2,Session2,0.7433,31,29
 Speech-Only (E2V),2,Session3,0.6937,28,26
 Speech-Only (E2V),2,Session4,0.6835,21,22
 Speech-Only (E2V),2,Session5,0.7487,28,26
-Speech-Only (WavLM),0,Session1,0.668,37,34
+Speech-Only (WavLM),0,Session1,0.668,37,33
 Speech-Only (WavLM),0,Session2,0.7018,33,31
-Speech-Only (WavLM),0,Session3,0.6401,50,35
+Speech-Only (WavLM),0,Session3,0.6401,50,34
 Speech-Only (WavLM),0,Session4,0.6569,27,26
 Speech-Only (WavLM),0,Session5,0.6725,48,34
 Speech-Only (WavLM),1,Session1,0.6762,28,27
@@ -44,78 +44,213 @@ Speech-Only (WavLM),2,Session2,0.7102,37,33
 Speech-Only (WavLM),2,Session3,0.6585,39,34
 Speech-Only (WavLM),2,Session4,0.645,13,16
 Speech-Only (WavLM),2,Session5,0.7092,18,19
-Gated Fusion (E2V),0,Session1,0.7711,18,30
-Gated Fusion (E2V),0,Session2,0.7997,19,31
-Gated Fusion (E2V),0,Session3,0.7716,26,38
-Gated Fusion (E2V),0,Session4,0.7576,14,26
-Gated Fusion (E2V),0,Session5,0.7865,27,38
-Gated Fusion (E2V),1,Session1,0.7381,16,27
-Gated Fusion (E2V),1,Session2,0.7967,11,23
-Gated Fusion (E2V),1,Session3,0.78,9,20
-Gated Fusion (E2V),1,Session4,0.735,13,25
-Gated Fusion (E2V),1,Session5,0.7745,22,33
-Gated Fusion (E2V),2,Session1,0.7636,21,33
-Gated Fusion (E2V),2,Session2,0.817,15,27
-Gated Fusion (E2V),2,Session3,0.7547,27,39
-Gated Fusion (E2V),2,Session4,0.7412,17,29
-Gated Fusion (E2V),2,Session5,0.7814,47,51
-Gated Fusion (WavLM),0,Session1,0.7791,29,41
-Gated Fusion (WavLM),0,Session2,0.8188,17,29
-Gated Fusion (WavLM),0,Session3,0.7651,11,22
-Gated Fusion (WavLM),0,Session4,0.7808,25,38
-Gated Fusion (WavLM),0,Session5,0.7549,24,35
-Gated Fusion (WavLM),1,Session1,0.7758,22,35
-Gated Fusion (WavLM),1,Session2,0.8114,8,19
-Gated Fusion (WavLM),1,Session3,0.771,10,21
-Gated Fusion (WavLM),1,Session4,0.7879,29,42
-Gated Fusion (WavLM),1,Session5,0.7627,32,44
-Gated Fusion (WavLM),2,Session1,0.7615,10,22
-Gated Fusion (WavLM),2,Session2,0.8165,13,25
-Gated Fusion (WavLM),2,Session3,0.76,15,26
-Gated Fusion (WavLM),2,Session4,0.7906,12,23
-Gated Fusion (WavLM),2,Session5,0.7758,21,32
 Fixed Fusion (E2V),0,Session1,0.6704,18,20
 Fixed Fusion (E2V),0,Session2,0.7666,21,22
-Fixed Fusion (E2V),0,Session3,0.7231,37,32
-Fixed Fusion (E2V),0,Session4,0.7242,38,35
+Fixed Fusion (E2V),0,Session3,0.7231,37,33
+Fixed Fusion (E2V),0,Session4,0.7242,38,34
 Fixed Fusion (E2V),0,Session5,0.7561,31,28
 Fixed Fusion (E2V),1,Session1,0.7286,23,24
-Fixed Fusion (E2V),1,Session2,0.7771,24,25
+Fixed Fusion (E2V),1,Session2,0.7771,24,24
 Fixed Fusion (E2V),1,Session3,0.7198,29,27
-Fixed Fusion (E2V),1,Session4,0.7132,50,37
-Fixed Fusion (E2V),1,Session5,0.7581,27,26
-Fixed Fusion (E2V),2,Session1,0.7324,27,26
+Fixed Fusion (E2V),1,Session4,0.7132,50,36
+Fixed Fusion (E2V),1,Session5,0.7581,27,25
+Fixed Fusion (E2V),2,Session1,0.7324,27,27
 Fixed Fusion (E2V),2,Session2,0.7759,30,29
-Fixed Fusion (E2V),2,Session3,0.7414,33,31
+Fixed Fusion (E2V),2,Session3,0.7414,33,30
 Fixed Fusion (E2V),2,Session4,0.7196,49,36
-Fixed Fusion (E2V),2,Session5,0.7406,40,35
+Fixed Fusion (E2V),2,Session5,0.7406,40,34
+Fixed Fusion (WavLM),0,Session1,0.6932,18,20
+Fixed Fusion (WavLM),0,Session2,0.7835,22,23
+Fixed Fusion (WavLM),0,Session3,0.7123,37,33
+Fixed Fusion (WavLM),0,Session4,0.7111,41,36
+Fixed Fusion (WavLM),0,Session5,0.7188,36,32
+Fixed Fusion (WavLM),1,Session1,0.7267,25,25
+Fixed Fusion (WavLM),1,Session2,0.7712,25,25
+Fixed Fusion (WavLM),1,Session3,0.7257,27,26
+Fixed Fusion (WavLM),1,Session4,0.7241,41,36
+Fixed Fusion (WavLM),1,Session5,0.7361,29,27
+Fixed Fusion (WavLM),2,Session1,0.6998,25,25
+Fixed Fusion (WavLM),2,Session2,0.7659,25,25
+Fixed Fusion (WavLM),2,Session3,0.7335,33,30
+Fixed Fusion (WavLM),2,Session4,0.7178,39,35
+Fixed Fusion (WavLM),2,Session5,0.7249,39,33
+Concat Fusion (E2V),0,Session1,0.7471,28,27
+Concat Fusion (E2V),0,Session2,0.8129,23,24
+Concat Fusion (E2V),0,Session3,0.7426,37,32
+Concat Fusion (E2V),0,Session4,0.757,21,22
+Concat Fusion (E2V),0,Session5,0.7864,18,19
+Concat Fusion (E2V),1,Session1,0.7484,26,25
+Concat Fusion (E2V),1,Session2,0.8039,28,27
+Concat Fusion (E2V),1,Session3,0.7654,16,18
+Concat Fusion (E2V),1,Session4,0.7442,17,19
+Concat Fusion (E2V),1,Session5,0.7763,24,23
+Concat Fusion (E2V),2,Session1,0.7309,17,19
+Concat Fusion (E2V),2,Session2,0.7976,18,20
+Concat Fusion (E2V),2,Session3,0.761,24,23
+Concat Fusion (E2V),2,Session4,0.7498,22,23
+Concat Fusion (E2V),2,Session5,0.7842,27,25
+Concat Fusion (WavLM),0,Session1,0.7663,29,28
+Concat Fusion (WavLM),0,Session2,0.795,23,24
+Concat Fusion (WavLM),0,Session3,0.7478,24,24
+Concat Fusion (WavLM),0,Session4,0.7563,30,29
+Concat Fusion (WavLM),0,Session5,0.7503,27,25
+Concat Fusion (WavLM),1,Session1,0.7496,22,22
+Concat Fusion (WavLM),1,Session2,0.7961,17,20
+Concat Fusion (WavLM),1,Session3,0.7406,28,26
+Concat Fusion (WavLM),1,Session4,0.7296,34,31
+Concat Fusion (WavLM),1,Session5,0.7611,23,22
+Concat Fusion (WavLM),2,Session1,0.7345,16,18
+Concat Fusion (WavLM),2,Session2,0.8103,15,18
+Concat Fusion (WavLM),2,Session3,0.7434,33,30
+Concat Fusion (WavLM),2,Session4,0.7548,38,35
+Concat Fusion (WavLM),2,Session5,0.757,34,30
+Concat+Proj Fusion (E2V),0,Session1,0.7486,16,20
+Concat+Proj Fusion (E2V),0,Session2,0.8043,15,19
+Concat+Proj Fusion (E2V),0,Session3,0.7774,14,18
+Concat+Proj Fusion (E2V),0,Session4,0.7352,21,24
+Concat+Proj Fusion (E2V),0,Session5,0.7831,24,25
+Concat+Proj Fusion (E2V),1,Session1,0.7392,14,19
+Concat+Proj Fusion (E2V),1,Session2,0.7836,13,18
+Concat+Proj Fusion (E2V),1,Session3,0.7575,20,23
+Concat+Proj Fusion (E2V),1,Session4,0.7335,27,29
+Concat+Proj Fusion (E2V),1,Session5,0.7731,24,25
+Concat+Proj Fusion (E2V),2,Session1,0.7379,13,18
+Concat+Proj Fusion (E2V),2,Session2,0.7953,12,17
+Concat+Proj Fusion (E2V),2,Session3,0.7618,15,19
+Concat+Proj Fusion (E2V),2,Session4,0.767,13,18
+Concat+Proj Fusion (E2V),2,Session5,0.7628,34,33
+Concat+Proj Fusion (WavLM),0,Session1,0.7659,16,20
+Concat+Proj Fusion (WavLM),0,Session2,0.8034,22,25
+Concat+Proj Fusion (WavLM),0,Session3,0.7457,26,27
+Concat+Proj Fusion (WavLM),0,Session4,0.7521,21,24
+Concat+Proj Fusion (WavLM),0,Session5,0.7573,20,22
+Concat+Proj Fusion (WavLM),1,Session1,0.742,26,28
+Concat+Proj Fusion (WavLM),1,Session2,0.7989,19,23
+Concat+Proj Fusion (WavLM),1,Session3,0.7534,27,28
+Concat+Proj Fusion (WavLM),1,Session4,0.7499,21,24
+Concat+Proj Fusion (WavLM),1,Session5,0.7636,20,22
+Concat+Proj Fusion (WavLM),2,Session1,0.7599,14,19
+Concat+Proj Fusion (WavLM),2,Session2,0.8109,25,27
+Concat+Proj Fusion (WavLM),2,Session3,0.7469,29,29
+Concat+Proj Fusion (WavLM),2,Session4,0.748,20,24
+Concat+Proj Fusion (WavLM),2,Session5,0.7634,22,24
+Static Gate (E2V),0,Session1,0.6693,18,28
+Static Gate (E2V),0,Session2,0.7693,21,32
+Static Gate (E2V),0,Session3,0.7238,37,48
+Static Gate (E2V),0,Session4,0.7267,42,53
+Static Gate (E2V),0,Session5,0.7559,31,41
+Static Gate (E2V),1,Session1,0.7286,23,34
+Static Gate (E2V),1,Session2,0.7807,24,36
+Static Gate (E2V),1,Session3,0.7231,27,38
+Static Gate (E2V),1,Session4,0.7312,32,44
+Static Gate (E2V),1,Session5,0.7616,27,37
+Static Gate (E2V),2,Session1,0.7209,34,46
+Static Gate (E2V),2,Session2,0.7738,22,33
+Static Gate (E2V),2,Session3,0.737,34,45
+Static Gate (E2V),2,Session4,0.7186,49,52
+Static Gate (E2V),2,Session5,0.7487,34,44
+Static Gate (WavLM),0,Session1,0.6942,18,28
+Static Gate (WavLM),0,Session2,0.7815,22,33
+Static Gate (WavLM),0,Session3,0.6987,31,42
+Static Gate (WavLM),0,Session4,0.7111,41,52
+Static Gate (WavLM),0,Session5,0.7091,40,50
+Static Gate (WavLM),1,Session1,0.7223,25,36
+Static Gate (WavLM),1,Session2,0.7668,25,37
+Static Gate (WavLM),1,Session3,0.7169,31,42
+Static Gate (WavLM),1,Session4,0.7275,29,41
+Static Gate (WavLM),1,Session5,0.7379,29,39
+Static Gate (WavLM),2,Session1,0.7053,25,37
+Static Gate (WavLM),2,Session2,0.7842,21,32
+Static Gate (WavLM),2,Session3,0.7286,31,42
+Static Gate (WavLM),2,Session4,0.7256,42,53
+Static Gate (WavLM),2,Session5,0.752,17,27
+Gated Fusion (E2V),0,Session1,0.7711,18,31
+Gated Fusion (E2V),0,Session2,0.7997,19,32
+Gated Fusion (E2V),0,Session3,0.7716,26,39
+Gated Fusion (E2V),0,Session4,0.7576,14,28
+Gated Fusion (E2V),0,Session5,0.7865,27,40
+Gated Fusion (E2V),1,Session1,0.7381,16,29
+Gated Fusion (E2V),1,Session2,0.7967,11,24
+Gated Fusion (E2V),1,Session3,0.78,9,21
+Gated Fusion (E2V),1,Session4,0.735,13,26
+Gated Fusion (E2V),1,Session5,0.7745,22,35
+Gated Fusion (E2V),2,Session1,0.7636,21,35
+Gated Fusion (E2V),2,Session2,0.817,15,29
+Gated Fusion (E2V),2,Session3,0.7547,27,41
+Gated Fusion (E2V),2,Session4,0.7412,17,31
+Gated Fusion (E2V),2,Session5,0.7814,47,54
+Gated Fusion (WavLM),0,Session1,0.7791,29,43
+Gated Fusion (WavLM),0,Session2,0.8188,17,30
+Gated Fusion (WavLM),0,Session3,0.7651,11,23
+Gated Fusion (WavLM),0,Session4,0.7808,25,39
+Gated Fusion (WavLM),0,Session5,0.7549,24,36
+Gated Fusion (WavLM),1,Session1,0.7758,22,35
+Gated Fusion (WavLM),1,Session2,0.8114,8,20
+Gated Fusion (WavLM),1,Session3,0.771,10,22
+Gated Fusion (WavLM),1,Session4,0.7879,29,43
+Gated Fusion (WavLM),1,Session5,0.7627,32,45
+Gated Fusion (WavLM),2,Session1,0.7615,10,22
+Gated Fusion (WavLM),2,Session2,0.8165,13,26
+Gated Fusion (WavLM),2,Session3,0.76,15,27
+Gated Fusion (WavLM),2,Session4,0.7906,12,25
+Gated Fusion (WavLM),2,Session5,0.7758,21,34
 "Gated Fusion (E2V), current utterance only",0,Session1,0.7091,10,16
-"Gated Fusion (E2V), current utterance only",0,Session2,0.7279,19,23
+"Gated Fusion (E2V), current utterance only",0,Session2,0.7279,19,24
 "Gated Fusion (E2V), current utterance only",0,Session3,0.7105,9,15
 "Gated Fusion (E2V), current utterance only",0,Session4,0.694,6,13
 "Gated Fusion (E2V), current utterance only",0,Session5,0.6851,22,25
-"Gated Fusion (E2V), current utterance only",1,Session1,0.7376,27,29
-"Gated Fusion (E2V), current utterance only",1,Session2,0.7492,14,19
-"Gated Fusion (E2V), current utterance only",1,Session3,0.7328,11,16
-"Gated Fusion (E2V), current utterance only",1,Session4,0.702,12,17
-"Gated Fusion (E2V), current utterance only",1,Session5,0.701,15,19
-"Gated Fusion (E2V), current utterance only",2,Session1,0.7025,16,20
+"Gated Fusion (E2V), current utterance only",1,Session1,0.7376,27,30
+"Gated Fusion (E2V), current utterance only",1,Session2,0.7492,14,20
+"Gated Fusion (E2V), current utterance only",1,Session3,0.7328,11,17
+"Gated Fusion (E2V), current utterance only",1,Session4,0.702,12,18
+"Gated Fusion (E2V), current utterance only",1,Session5,0.701,15,20
+"Gated Fusion (E2V), current utterance only",2,Session1,0.7025,16,21
 "Gated Fusion (E2V), current utterance only",2,Session2,0.7212,27,30
 "Gated Fusion (E2V), current utterance only",2,Session3,0.7032,24,27
-"Gated Fusion (E2V), current utterance only",2,Session4,0.6886,9,15
+"Gated Fusion (E2V), current utterance only",2,Session4,0.6886,9,16
 "Gated Fusion (E2V), current utterance only",2,Session5,0.7113,17,21
+"Gated Fusion (WavLM), current utterance only",0,Session1,0.7314,20,24
+"Gated Fusion (WavLM), current utterance only",0,Session2,0.75,10,16
+"Gated Fusion (WavLM), current utterance only",0,Session3,0.7139,13,18
+"Gated Fusion (WavLM), current utterance only",0,Session4,0.7217,27,30
+"Gated Fusion (WavLM), current utterance only",0,Session5,0.6963,23,26
+"Gated Fusion (WavLM), current utterance only",1,Session1,0.7061,10,16
+"Gated Fusion (WavLM), current utterance only",1,Session2,0.7298,16,21
+"Gated Fusion (WavLM), current utterance only",1,Session3,0.7083,8,15
+"Gated Fusion (WavLM), current utterance only",1,Session4,0.7143,9,16
+"Gated Fusion (WavLM), current utterance only",1,Session5,0.7009,25,28
+"Gated Fusion (WavLM), current utterance only",2,Session1,0.7047,11,17
+"Gated Fusion (WavLM), current utterance only",2,Session2,0.753,17,22
+"Gated Fusion (WavLM), current utterance only",2,Session3,0.6929,15,20
+"Gated Fusion (WavLM), current utterance only",2,Session4,0.7355,13,19
+"Gated Fusion (WavLM), current utterance only",2,Session5,0.686,12,17
 "Gated Fusion (E2V), no gate penalty",0,Session1,0.7683,19,30
-"Gated Fusion (E2V), no gate penalty",0,Session2,0.7966,6,16
-"Gated Fusion (E2V), no gate penalty",0,Session3,0.7627,21,32
-"Gated Fusion (E2V), no gate penalty",0,Session4,0.7578,30,42
-"Gated Fusion (E2V), no gate penalty",0,Session5,0.7648,21,31
-"Gated Fusion (E2V), no gate penalty",1,Session1,0.7497,19,30
+"Gated Fusion (E2V), no gate penalty",0,Session2,0.7966,6,17
+"Gated Fusion (E2V), no gate penalty",0,Session3,0.7627,21,33
+"Gated Fusion (E2V), no gate penalty",0,Session4,0.7578,30,43
+"Gated Fusion (E2V), no gate penalty",0,Session5,0.7648,21,32
+"Gated Fusion (E2V), no gate penalty",1,Session1,0.7497,19,31
 "Gated Fusion (E2V), no gate penalty",1,Session2,0.8051,12,23
-"Gated Fusion (E2V), no gate penalty",1,Session3,0.7601,14,24
+"Gated Fusion (E2V), no gate penalty",1,Session3,0.7601,14,25
 "Gated Fusion (E2V), no gate penalty",1,Session4,0.7701,24,36
-"Gated Fusion (E2V), no gate penalty",1,Session5,0.7859,34,44
-"Gated Fusion (E2V), no gate penalty",2,Session1,0.7699,13,24
-"Gated Fusion (E2V), no gate penalty",2,Session2,0.8032,19,30
-"Gated Fusion (E2V), no gate penalty",2,Session3,0.7769,11,21
-"Gated Fusion (E2V), no gate penalty",2,Session4,0.7622,11,22
-"Gated Fusion (E2V), no gate penalty",2,Session5,0.7984,32,42
+"Gated Fusion (E2V), no gate penalty",1,Session5,0.7859,34,45
+"Gated Fusion (E2V), no gate penalty",2,Session1,0.7699,13,25
+"Gated Fusion (E2V), no gate penalty",2,Session2,0.8032,19,31
+"Gated Fusion (E2V), no gate penalty",2,Session3,0.7769,11,22
+"Gated Fusion (E2V), no gate penalty",2,Session4,0.7622,11,23
+"Gated Fusion (E2V), no gate penalty",2,Session5,0.7984,32,43
+"Gated Fusion (WavLM), no gate penalty",0,Session1,0.7667,15,26
+"Gated Fusion (WavLM), no gate penalty",0,Session2,0.8047,11,22
+"Gated Fusion (WavLM), no gate penalty",0,Session3,0.7515,17,28
+"Gated Fusion (WavLM), no gate penalty",0,Session4,0.776,31,44
+"Gated Fusion (WavLM), no gate penalty",0,Session5,0.7818,35,46
+"Gated Fusion (WavLM), no gate penalty",1,Session1,0.7794,10,21
+"Gated Fusion (WavLM), no gate penalty",1,Session2,0.8122,8,19
+"Gated Fusion (WavLM), no gate penalty",1,Session3,0.743,13,24
+"Gated Fusion (WavLM), no gate penalty",1,Session4,0.7735,21,34
+"Gated Fusion (WavLM), no gate penalty",1,Session5,0.7574,21,32
+"Gated Fusion (WavLM), no gate penalty",2,Session1,0.7654,10,21
+"Gated Fusion (WavLM), no gate penalty",2,Session2,0.8198,16,28
+"Gated Fusion (WavLM), no gate penalty",2,Session3,0.7701,30,41
+"Gated Fusion (WavLM), no gate penalty",2,Session4,0.7854,25,38
+"Gated Fusion (WavLM), no gate penalty",2,Session5,0.7617,24,35

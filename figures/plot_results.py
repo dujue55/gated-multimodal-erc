@@ -13,7 +13,7 @@ folds = pd.read_csv(os.path.join(ROOT, 'results', 'macro_f1_per_fold.csv'))
 summary = pd.read_csv(os.path.join(ROOT, 'results', 'summary.csv'), index_col='setting')
 
 INK, MUTED, GRID = '#1f1f1d', '#6b6a66', '#e6e6e3'
-BLUE, ORANGE = '#2a78d6', '#eb6834'
+E2V_C, WAVLM_C, SINGLE_C = '#2a78d6', '#eb6834', '#b4b3ae'
 plt.rcParams.update({
     'font.family': 'DejaVu Sans', 'font.size': 9.5, 'axes.titlesize': 10.5, 'axes.titleweight': 'bold',
     'axes.titlelocation': 'left', 'axes.edgecolor': MUTED, 'axes.labelcolor': INK, 'axes.linewidth': 0.8,
@@ -21,74 +21,77 @@ plt.rcParams.update({
     'legend.frameon': False, 'savefig.dpi': 200, 'savefig.bbox': 'tight',
 })
 
-# (label, setting); None marks a gap between groups. Ablations are reported in the README table only.
-ROWS = [
-    ('Text only', 'Text-Only'),
-    ('Speech only (E2V)', 'Speech-Only (E2V)'),
-    ('Speech only (WavLM)', 'Speech-Only (WavLM)'),
-    None,
-    ('Fixed 0.5 fusion (E2V)', 'Fixed Fusion (E2V)'),
-    ('Gated fusion (E2V)', 'Gated Fusion (E2V)'),
-    ('Gated fusion (WavLM)', 'Gated Fusion (WavLM)'),
+# Fusion methods, each run with both speech encoders. Ablations are in the README only.
+METHODS = [
+    ('Fixed 0.5 average', 'Fixed Fusion'),
+    ('Static gate', 'Static Gate'),
+    ('Concatenation', 'Concat Fusion'),
+    ('Concat + projection', 'Concat+Proj Fusion'),
+    ('Input-dependent gate', 'Gated Fusion'),
 ]
-LIGHT_GREY = '#b4b3ae'
 
-
-def colour(setting):
-    if setting.startswith('Gated'):
-        return BLUE
-    return ORANGE if setting.startswith('Fixed') else LIGHT_GREY
-
-
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.6), gridspec_kw={'width_ratios': [1.05, 1]})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.0), gridspec_kw={'width_ratios': [1.25, 1]})
 
 # (a) Mean macro-F1 over three seeds, error bar = standard deviation across seeds
-y, pos = [], 0.0
-for row in ROWS:
-    if row is None:
-        pos += 0.6
-        continue
-    y.append(pos)
+labels, y = [], []
+pos = 0.0
+single = [('Text only', 'Text-Only', SINGLE_C), ('Speech only (E2V)', 'Speech-Only (E2V)', E2V_C),
+          ('Speech only (WavLM)', 'Speech-Only (WavLM)', WAVLM_C)]
+for label, setting, c in single:
+    m, sd = summary.loc[setting, ['macro_f1_mean', 'macro_f1_std']]
+    ax1.barh(-pos, m, height=0.7, color=c, alpha=0.45, xerr=sd,
+             error_kw={'ecolor': INK, 'elinewidth': 0.9, 'capsize': 2})
+    ax1.text(m + sd + 0.006, -pos, f'{m:.3f}', va='center', fontsize=8.2, color=INK)
+    labels.append(label)
+    y.append(-pos)
     pos += 1
-y = -np.array(y)
-rows = [r for r in ROWS if r]
-means = [summary.loc[s, 'macro_f1_mean'] for _, s in rows]
-stds = [summary.loc[s, 'macro_f1_std'] for _, s in rows]
-best = int(np.argmax(means))
-ax1.barh(y, means, height=0.68, color=[colour(s) for _, s in rows], xerr=stds,
-         error_kw={'ecolor': INK, 'elinewidth': 0.9, 'capsize': 2.5})
-for i, (yi, m, sd) in enumerate(zip(y, means, stds)):
-    ax1.text(m + sd + 0.02, yi, f'{m:.3f}', va='center', fontsize=8.8, color=INK,
-             fontweight='bold' if i == best else 'normal')
+pos += 0.5
+for label, prefix in METHODS:
+    for k, (enc, c) in enumerate([('E2V', E2V_C), ('WavLM', WAVLM_C)]):
+        m, sd = summary.loc[f'{prefix} ({enc})', ['macro_f1_mean', 'macro_f1_std']]
+        yy = -(pos + 0.38 * k)
+        ax1.barh(yy, m, height=0.36, color=c, xerr=sd,
+                 error_kw={'ecolor': INK, 'elinewidth': 0.9, 'capsize': 2})
+        ax1.text(m + sd + 0.006, yy, f'{m:.3f}', va='center', fontsize=8.2, color=INK)
+    labels.append(label)
+    y.append(-(pos + 0.19))
+    pos += 1.1
 ax1.set_yticks(y)
-ax1.set_yticklabels([label for label, _ in rows])
-ax1.get_yticklabels()[best].set_fontweight('bold')
+ax1.set_yticklabels(labels)
 ax1.tick_params(axis='y', length=0)
-ax1.set_xlim(0, 0.9)
-ax1.set_xlabel('Test macro-F1 (mean ± std over 3 seeds)')
+ax1.set_xlim(0.6, 0.82)
+ax1.set_xlabel('Test macro-F1 (mean ± std over 3 seeds; axis starts at 0.6)')
 ax1.grid(axis='x', color=GRID, linewidth=0.6)
 ax1.set_axisbelow(True)
 ax1.spines['left'].set_visible(False)
-ax1.set_title('(a) Fusion vs. single modality', pad=10)
+ax1.set_title('(a) Single modalities and fusion methods', pad=10)
+ax1.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=E2V_C), plt.Rectangle((0, 0), 1, 1, color=WAVLM_C)],
+           labels=['emotion2vec speech features', 'WavLM speech features'],
+           loc='lower center', bbox_to_anchor=(0.45, -0.3), ncol=2, fontsize=8.5)
 
-# (b) Per test session: gated fusion vs. fixed fusion vs. the better single modality
-sessions = sorted(folds.test_session.unique())
-x = np.arange(len(sessions))
-for name, label, c, marker, ls in [
-    ('Gated Fusion (E2V)', 'Gated fusion', BLUE, 'o', '-'),
-    ('Fixed Fusion (E2V)', 'Fixed 0.5 fusion', ORANGE, 's', '-'),
-    ('Speech-Only (E2V)', 'Speech only', LIGHT_GREY, 'D', '--'),
-]:
-    vals = folds[folds.setting == name].groupby('test_session').macro_f1.mean().reindex(sessions).values
-    ax2.plot(x, vals, color=c, marker=marker, markersize=6, linewidth=2, linestyle=ls, label=label)
-ax2.set_xticks(x)
-ax2.set_xticklabels([s.replace('Session', 'Session ') for s in sessions])
-ax2.set_xlim(-0.3, len(x) - 0.7)
-ax2.set_ylabel('Test macro-F1')
+# (b) Paired differences: input-dependent gate minus concatenation, per fold and seed
+pivot = folds.pivot_table(index=['seed', 'test_session'], columns='setting', values='macro_f1')
+rng = np.random.RandomState(0)
+for k, (enc, c) in enumerate([('E2V', E2V_C), ('WavLM', WAVLM_C)]):
+    for j, base in enumerate(['Concat Fusion', 'Concat+Proj Fusion']):
+        d = 100 * (pivot[f'Gated Fusion ({enc})'] - pivot[f'{base} ({enc})']).values
+        x0 = 2 * k + j
+        ax2.scatter(x0 + rng.uniform(-0.12, 0.12, len(d)), d, s=16, color=c, alpha=0.75, linewidths=0)
+        ax2.plot([x0 - 0.25, x0 + 0.25], [d.mean()] * 2, color=INK, linewidth=1.6)
+        ax2.text(x0, max(d) + 0.5, f'{(d > 0).sum()}/{len(d)}', ha='center', fontsize=8.2, color=INK)
+ax2.axhline(0, color=MUTED, linewidth=0.8)
+ax2.set_xticks(range(4))
+ax2.set_xticklabels(['vs concat\n(E2V)', 'vs concat\n+ proj (E2V)', 'vs concat\n(WavLM)', 'vs concat\n+ proj (WavLM)'],
+                    fontsize=8.3)
+ax2.set_ylabel('Gate minus baseline (macro-F1 points)')
 ax2.grid(axis='y', color=GRID, linewidth=0.6)
 ax2.set_axisbelow(True)
-ax2.set_title('(b) Per test session (E2V speech features)', pad=10)
-ax2.legend(loc='lower center', bbox_to_anchor=(0.5, -0.34), ncol=3, fontsize=8.5, handlelength=2.2)
+ax2.set_title('(b) Input-dependent gate vs. concatenation', pad=10)
+lo, hi = ax2.get_ylim()
+ax2.set_ylim(lo, hi + 0.8)
+ax2.set_xlim(-0.5, 3.5)
+ax2.text(0.5, -0.27, 'Dot: one fold and seed. Bar: mean. Number: folds where the gate wins.',
+         transform=ax2.transAxes, ha='center', fontsize=8.2, color=MUTED)
 
 fig.tight_layout(w_pad=3)
 fig.savefig(os.path.join(ROOT, 'figures', 'results.png'))
