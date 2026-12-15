@@ -48,8 +48,8 @@ second best for each speech encoder.*
 | Speech only | 0.708 ± 0.005 | 0.673 ± 0.008 | 0.82 M |
 | Fixed average | 0.737 ± 0.007 | 0.730 ± 0.007 | 0.82 M |
 | Static gate | 0.738 ± 0.008 | 0.731 ± 0.011 | 0.82 M |
-| Concatenation | <u>0.767 ± 0.002</u> | 0.759 ± 0.004 | 1.41 M |
-| Concatenation + projection | 0.764 ± 0.006 | <u>0.764 ± 0.002</u> | 2.00 M |
+| Concatenation | <ins>0.767 ± 0.002</ins> | 0.759 ± 0.004 | 1.41 M |
+| Concatenation + projection | 0.764 ± 0.006 | <ins>0.764 ± 0.002</ins> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
 ![Dot plot of fold-level differences in macro-F1 between the adaptive gate and the two concatenation methods, for both speech encoders](figures/gate_vs_concat.png)
