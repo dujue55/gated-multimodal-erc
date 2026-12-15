@@ -2,9 +2,12 @@
 
 **Why this matters.** Many systems that listen to people, such as voice assistants, customer service lines or health apps, need to understand how a person feels in order to respond well. The words alone are often not enough. For example, "Great, thank you" looks positive as text, but said in a sharp voice it can express anger. Since speech and text can agree in one turn and disagree in the next, it is worth asking whether a model should decide for each sentence how much to rely on each of them. Emotions also build up during a conversation, so one sentence on its own is often not enough to recognise them.
 
-**Questions.** On IEMOCAP: do text and speech complement each other, does a learned fusion beat a fixed average,
-does a gate that depends on the input add anything beyond a learned but fixed combination, does the finding depend on
-the speech encoder, and do the preceding turns of the conversation help?
+**Questions.** On IEMOCAP:
+
+1. Do text and speech complement each other?
+2. Does a learned way of combining them beat a simple 50/50 average?
+3. Which fusion strategy is more effective for combining text and speech, and does adaptive weighting provide additional benefits?
+4. Do the previous turns of the conversation help?
 
 **Findings.**
 - Every fusion method beats the better single modality.
