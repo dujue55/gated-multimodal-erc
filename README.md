@@ -39,8 +39,8 @@ vectors to compute g, so g changes from utterance to utterance.
 ## Results
 
 *Table 1. Test macro-F1 of the single modalities and the five fusion methods. Leave-one-session-out on IEMOCAP, four
-classes; mean ± standard deviation over three seeds, each seed averaged over the five folds. Bold: best method for
-each speech encoder.*
+classes; mean ± standard deviation over three seeds, each seed averaged over the five folds. Bold: best and underlined:
+second best for each speech encoder.*
 
 | Method | emotion2vec | WavLM | Trainable parameters |
 |---|---|---|---|
@@ -48,8 +48,8 @@ each speech encoder.*
 | Speech only | 0.708 ± 0.005 | 0.673 ± 0.008 | 0.82 M |
 | Fixed average | 0.737 ± 0.007 | 0.730 ± 0.007 | 0.82 M |
 | Static gate | 0.738 ± 0.008 | 0.731 ± 0.011 | 0.82 M |
-| Concatenation | 0.767 ± 0.002 | 0.759 ± 0.004 | 1.41 M |
-| Concatenation + projection | 0.764 ± 0.006 | 0.764 ± 0.002 | 2.00 M |
+| Concatenation | <u>0.767 ± 0.002</u> | 0.759 ± 0.004 | 1.41 M |
+| Concatenation + projection | 0.764 ± 0.006 | <u>0.764 ± 0.002</u> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
 ![Bar chart of test macro-F1 for every method and both speech encoders, and dot plot of fold-level differences between the adaptive gate and the two concatenation methods](figures/results.png)
