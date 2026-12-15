@@ -1,10 +1,6 @@
 # Gated Multimodal Emotion Recognition in Conversation
 
-**Why this matters.** Conversational systems, from voice assistants to tools for healthcare and customer support,
-need to sense how a person feels in order to respond well. Text alone often misses it: "I'm fine" is neutral as text,
-but spoken with a tense voice it can sound annoyed. Speech and text may agree in one turn and conflict in the next, so
-combining them with fixed weights may be too rigid. Emotions also build up over a conversation rather than living in
-a single utterance.
+**Why this matters.** Many systems that listen to people, such as voice assistants, customer service lines or health apps, need to understand how a person feels in order to respond well. The words alone are often not enough. For example, "Great, thank you" looks positive as text, but said in a sharp voice it can express anger. Since speech and text can agree in one turn and disagree in the next, it is worth asking whether a model should decide for each sentence how much to rely on each of them. Emotions also build up during a conversation, so one sentence on its own is often not enough to recognise them.
 
 **Questions.** On IEMOCAP: do text and speech complement each other, does a learned fusion beat a fixed average,
 does a gate that depends on the input add anything beyond a learned but fixed combination, does the finding depend on
