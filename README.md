@@ -38,13 +38,20 @@ vectors to compute g, so g changes from utterance to utterance.
 
 ## Results
 
-*Table 1. Test macro-F1 of the single modalities and the five fusion methods. Leave-one-session-out on IEMOCAP, four
-classes; mean ± standard deviation over three seeds, each seed averaged over the five folds. Bold: best and underlined:
-second best for each speech encoder.*
+Table 1 compares the five fusion methods with the single modalities. Every fusion method is better than both single
+modalities. Concatenation and concatenation + projection, which learn a combination that is the same for every
+utterance, gain about 3 points over the fixed average. The adaptive gate is the best method with both speech encoders,
+but its margin over the concatenation methods differs: about 0.4 to 0.7 points with emotion2vec and about 1.7 to 2.1
+points with WavLM. Figure 1 shows that this difference is consistent across folds and seeds only with WavLM.
 
-| Method | emotion2vec | WavLM | Trainable parameters |
-|---|---|---|---|
-| Text only | 0.701 ± 0.003 | (same) | 0.82 M |
+*Table 1. Test macro-F1 of the single modalities and the five fusion methods (leave-one-session-out on IEMOCAP, four
+emotions). Mean ± standard deviation over three seeds; each seed is first averaged over the five folds. Bold: best,
+underlined: second best for each speech encoder. Text only does not use a speech encoder, so its result is the same in
+both columns.*
+
+| Method | emotion2vec | WavLM | Parameters |
+|:---|---:|---:|---:|
+| Text only | 0.701 ± 0.003 | 0.701 ± 0.003 | 0.82 M |
 | Speech only | 0.708 ± 0.005 | 0.673 ± 0.008 | 0.82 M |
 | Fixed average | 0.737 ± 0.007 | 0.730 ± 0.007 | 0.82 M |
 | Static gate | 0.738 ± 0.008 | 0.731 ± 0.011 | 0.82 M |
@@ -52,38 +59,43 @@ second best for each speech encoder.*
 | Concatenation + projection | 0.764 ± 0.006 | <ins>0.764 ± 0.002</ins> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
-<p align="center"><img src="figures/gate_vs_concat.png" width="480" alt="Dot plot of fold-level differences in macro-F1 between the adaptive gate and the two concatenation methods, for both speech encoders"></p>
+<p align="center"><img src="figures/gate_vs_concat.png" width="600" alt="Dot plot of the macro-F1 difference between the adaptive gate and the two concatenation methods for each fold and seed, with both speech encoders"></p>
 
-*Figure 1. Macro-F1 of the adaptive gate minus that of concatenation and of concatenation + projection, for each of
-the 15 folds and seeds (dots) and on average (bars). The numbers above the dots count the pairs in which the adaptive
-gate is better.*
+*Figure 1. Macro-F1 of the adaptive gate minus that of concatenation and of concatenation + projection, in percentage
+points. Each dot is one fold and seed (15 per comparison); the black line is the mean. The number above each group is
+the count of pairs in which the adaptive gate is better.*
 
-*Table 2. Ablations of the adaptive gate (test macro-F1, as in Table 1).*
+Table 2 removes one part of the adaptive gate at a time. Without the previous turns, macro-F1 drops by about 6 points
+with both speech encoders. Removing the penalty that keeps the gate weights near 0.5 changes the result by less than
+half a point, upward with emotion2vec and downward with WavLM.
+
+*Table 2. Ablations of the adaptive gate. Test macro-F1, reported as in Table 1.*
 
 | Setting | emotion2vec | WavLM |
-|---|---|---|
-| Adaptive gate | 0.771 ± 0.006 | 0.781 ± 0.001 |
-| Without previous turns (current utterance only) | 0.712 ± 0.011 | 0.716 ± 0.006 |
+|:---|---:|---:|
+| Adaptive gate (full model) | 0.771 ± 0.006 | 0.781 ± 0.001 |
+| Without previous turns | 0.712 ± 0.011 | 0.716 ± 0.006 |
 | Without gate penalty | 0.775 ± 0.006 | 0.777 ± 0.004 |
 
-UAR and accuracy follow the same pattern and are in `results/summary.csv`.
+UAR and accuracy follow the same pattern as macro-F1 and are in `results/summary.csv`.
 
 ## Per emotion
 
-![Grouped bar chart of F1 per emotion, and dot plot of per-emotion differences between the adaptive gate and concatenation](figures/per_emotion.png)
+Figure 2a shows that text and speech are strong on different emotions. Text is better than either speech encoder for
+happy (F1 0.758 vs. 0.730 with emotion2vec and 0.648 with WavLM), while speech is better for angry (0.754 and 0.735 vs.
+0.718). Every fusion method in Table 1 is better than all single modalities on all four emotions. Neutral is the
+hardest emotion for every model (F1 at most 0.705), and about two thirds of the mistakes on the other three emotions are
+predictions of neutral.
 
-*Figure 2. (a) Test F1 per emotion for text only, speech only and the adaptive gate, with each speech encoder (mean ±
-standard deviation over three seeds; the axis starts at 0.55). (b) F1 of the adaptive gate minus that of concatenation
-for each emotion, for each of the 15 folds and seeds (dots) and on average (bars).*
+Figure 2b shows where the adaptive gate gains over concatenation. With WavLM the gain is spread over all four emotions:
+happy +2.9 points (better in 14 of 15 pairs), neutral +2.2 (13 of 15), sad +2.0 (10 of 15) and angry +1.4 (11 of 15).
+With emotion2vec it appears only for happy (+1.5, 12 of 15).
 
-- **Text and speech are strong on different emotions.** Text is better than either speech encoder for happy
-  (F1 0.758 vs. 0.730 with emotion2vec and 0.648 with WavLM), and speech is better for angry (0.754 and 0.735 vs.
-  0.718 with text). Every fusion method beats all single modalities on all four emotions.
-- **Neutral is the hardest emotion for every model** (F1 at most 0.705). Most mistakes on the other three emotions are
-  predictions of neutral.
-- **With WavLM, the adaptive gate's gain over concatenation is spread over all four emotions** (happy +2.9 points,
-  better in 14 of 15 fold-seed pairs; neutral +2.2, 13 of 15; sad +2.0, 10 of 15; angry +1.4, 11 of 15). With
-  emotion2vec it shows only for happy (+1.5, 12 of 15).
+![Two panels: F1 per emotion for text only, speech only and the adaptive gate; and per-emotion F1 difference between the adaptive gate and concatenation for each fold and seed](figures/per_emotion.png)
+
+*Figure 2. (a) Test F1 per emotion, mean ± standard deviation over three seeds. Open markers: single modalities;
+filled markers: adaptive gate. The vertical axis starts at 0.60. (b) F1 of the adaptive gate minus that of
+concatenation for each emotion, in percentage points. Each dot is one fold and seed; the black line is the mean.*
 
 F1 per emotion for every method is in `results/per_class_f1.csv` (per fold: `results/per_class_f1_per_fold.csv`).
 
