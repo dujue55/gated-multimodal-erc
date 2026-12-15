@@ -52,7 +52,7 @@ second best for each speech encoder.*
 | Concatenation + projection | 0.764 ± 0.006 | <ins>0.764 ± 0.002</ins> | 2.00 M |
 | Adaptive gate | **0.771 ± 0.006** | **0.781 ± 0.001** | 1.71 M |
 
-![Dot plot of fold-level differences in macro-F1 between the adaptive gate and the two concatenation methods, for both speech encoders](figures/gate_vs_concat.png)
+<p align="center"><img src="figures/gate_vs_concat.png" width="480" alt="Dot plot of fold-level differences in macro-F1 between the adaptive gate and the two concatenation methods, for both speech encoders"></p>
 
 *Figure 1. Macro-F1 of the adaptive gate minus that of concatenation and of concatenation + projection, for each of
 the 15 folds and seeds (dots) and on average (bars). The numbers above the dots count the pairs in which the adaptive
