@@ -23,19 +23,19 @@ plt.rcParams.update({
 
 # Fusion methods, each run with both speech encoders. Ablations are in the README only.
 METHODS = [
-    ('Fixed 0.5 average', 'Fixed Fusion'),
+    ('Fixed average', 'Fixed Fusion'),
     ('Static gate', 'Static Gate'),
     ('Concatenation', 'Concat Fusion'),
-    ('Concat + projection', 'Concat+Proj Fusion'),
-    ('Input-dependent gate', 'Gated Fusion'),
+    ('Concatenation + projection', 'Concat+Proj Fusion'),
+    ('Adaptive gate', 'Gated Fusion'),
 ]
 
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.0), gridspec_kw={'width_ratios': [1.25, 1]})
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.0), gridspec_kw={'width_ratios': [1.2, 1]})
 
 # (a) Mean macro-F1 over three seeds, error bar = standard deviation across seeds
 labels, y = [], []
 pos = 0.0
-single = [('Text only', 'Text-Only', SINGLE_C), ('Speech only (E2V)', 'Speech-Only (E2V)', E2V_C),
+single = [('Text only', 'Text-Only', SINGLE_C), ('Speech only (emotion2vec)', 'Speech-Only (E2V)', E2V_C),
           ('Speech only (WavLM)', 'Speech-Only (WavLM)', WAVLM_C)]
 for label, setting, c in single:
     m, sd = summary.loc[setting, ['macro_f1_mean', 'macro_f1_std']]
@@ -60,13 +60,13 @@ ax1.set_yticks(y)
 ax1.set_yticklabels(labels)
 ax1.tick_params(axis='y', length=0)
 ax1.set_xlim(0.6, 0.82)
-ax1.set_xlabel('Test macro-F1 (mean ± std over 3 seeds; axis starts at 0.6)')
+ax1.set_xlabel('Test macro-F1')
 ax1.grid(axis='x', color=GRID, linewidth=0.6)
 ax1.set_axisbelow(True)
 ax1.spines['left'].set_visible(False)
-ax1.set_title('(a) Single modalities and fusion methods', pad=10)
+ax1.set_title('(a) Test macro-F1', pad=10)
 ax1.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=E2V_C), plt.Rectangle((0, 0), 1, 1, color=WAVLM_C)],
-           labels=['emotion2vec speech features', 'WavLM speech features'],
+           labels=['emotion2vec', 'WavLM'],
            loc='lower center', bbox_to_anchor=(0.45, -0.3), ncol=2, fontsize=8.5)
 
 # (b) Paired differences: input-dependent gate minus concatenation, per fold and seed
@@ -81,17 +81,18 @@ for k, (enc, c) in enumerate([('E2V', E2V_C), ('WavLM', WAVLM_C)]):
         ax2.text(x0, max(d) + 0.5, f'{(d > 0).sum()}/{len(d)}', ha='center', fontsize=8.2, color=INK)
 ax2.axhline(0, color=MUTED, linewidth=0.8)
 ax2.set_xticks(range(4))
-ax2.set_xticklabels(['vs concat\n(E2V)', 'vs concat\n+ proj (E2V)', 'vs concat\n(WavLM)', 'vs concat\n+ proj (WavLM)'],
-                    fontsize=8.3)
-ax2.set_ylabel('Gate minus baseline (macro-F1 points)')
+ax2.set_xticklabels(['Concatenation', 'Concatenation\n+ projection'] * 2, fontsize=8.3)
+for xc, (enc, c) in zip([0.5, 2.5], [('emotion2vec', E2V_C), ('WavLM', WAVLM_C)]):
+    ax2.text(xc, -0.2, enc, transform=ax2.get_xaxis_transform(), ha='center', fontsize=9, color=c,
+             fontweight='bold')
+ax2.set_ylabel('Adaptive gate minus baseline (points)')
 ax2.grid(axis='y', color=GRID, linewidth=0.6)
 ax2.set_axisbelow(True)
-ax2.set_title('(b) Input-dependent gate vs. concatenation', pad=10)
+ax2.set_title('(b) Adaptive gate vs. concatenation', pad=10)
 lo, hi = ax2.get_ylim()
 ax2.set_ylim(lo, hi + 0.8)
 ax2.set_xlim(-0.5, 3.5)
-ax2.text(0.5, -0.27, 'Dot: one fold and seed. Bar: mean. Number: folds where the gate wins.',
-         transform=ax2.transAxes, ha='center', fontsize=8.2, color=MUTED)
+
 
 fig.tight_layout(w_pad=3)
 fig.savefig(os.path.join(ROOT, 'figures', 'results.png'))
